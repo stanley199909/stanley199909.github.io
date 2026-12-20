@@ -220,3 +220,10 @@ video { clip-path: inset(1px); }
 .drive-link { font-size: 14px; text-decoration: none; white-space: nowrap; padding: 3px 10px; border: 1px solid #666; border-radius: 999px; }
 .drive-link:hover { color: var(--accent); border-color: var(--accent); }
 @media (max-width: 860px) { .drive-link { font-size: 12px; padding: 2px 8px; } }
+
+/* Small reference thumbnails of other games (official images, credited and linked to the official page) */
+.game-ref { margin: 6px 0 8px 30px; width: 240px; max-width: 100%; }
+.game-ref img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.game-ref figcaption { font-size: 11px; color: #888; margin-top: 4px; }
+.story .game-ref { margin: 8px 0 6px; width: 100%; }
+@media (max-width: 860px) { .about-me .game-ref { margin-left: 18px; } }
