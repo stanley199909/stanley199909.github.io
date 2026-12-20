@@ -227,3 +227,5 @@ video { clip-path: inset(1px); }
 .game-ref figcaption { font-size: 11px; color: #888; margin-top: 4px; }
 .story .game-ref { margin: 8px 0 6px; width: 100%; }
 @media (max-width: 860px) { .about-me .game-ref { margin-left: 18px; } }
+/* Same frame for every thumbnail inside the story cards (KCD2's Steam banner ratio), so cards line up */
+.story .game-ref img { aspect-ratio: 460 / 215; object-fit: cover; }
