@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;800&family=Noto+Sans+SC:wght@400;700&family=Noto+Sans+TC:wght@400;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
-<link rel="stylesheet" href="../css/style.css?v=20">
+<link rel="stylesheet" href="../css/style.css?v=21">
 </head>
 <body>
 
@@ -132,17 +132,99 @@ m_lift += m_vel * dt;  <span class="c">// 新しい速度で位置を動かす</
           </div>
         </div>
 
-        <div class="tech card stub" data-i18n="fg.t2">
-          <div class="tech-head"><h3>② 叩いた所から形が進む鍛造モデル</h3><span class="kw">ガウス分布による配分</span></div>
-          <p>（同じ形式で作成予定）叩いた量を周りのマスへ配り、余った分は近くの未完成のマスへ回す。打った分が必ず形になる。</p>
+        <div class="tech card">
+          <div class="tech-head" data-i18n="fg.t2.head">
+            <h3>② 叩いた所から形が進む鍛造モデル</h3>
+            <span class="kw">ガウス分布による配分</span>
+          </div>
+          <div class="tech-flow">
+            <div data-i18n="fg.t2.why"><b>選んだ理由</b><p>叩いた場所から鉄が変わらないと、「自分の一打で形が進んでいる」と感じられない。一方で、叩き方しだいで形が決まる自由な造形では、初めて遊ぶ人が完成までたどり着けない。そこで「どこを叩いたかは形に出る、ただし必ず完成する」仕組みを作った。</p></div>
+            <div><b data-i18n="fg.t1.howb">実装方法</b><div><p data-i18n="fg.t2.how">刃を長さ方向に 20 マスに分け、各マスに「残りの仕事量」を持たせる。良い一打は、当たった位置を中心に、ガウス分布の重みで周りのマスから仕事量を減らす。仕上がったマスが受け取れない分は、一番近い未完成のマスへ回す。見た目は、各マスの進み具合に合わせて、粗い形のモデルから完成形のモデルへ頂点を補間（モーフ）して変える。</p>
+              <pre class="code" data-i18n="fg.t2.code"><span class="c">// 1) 未完成のマスに、ガウス分布の重みで仕事量を配る</span>
+<span class="k">for</span> (<span class="k">int</span> i = 0; i &lt; N; ++i)
+{
+    <span class="k">if</span> (m_left[i] &lt;= 0.0f) <span class="k">continue</span>;               <span class="c">// 仕上がったマスは受け取らない</span>
+    <span class="k">float</span> take = fminf(m_left[i], amount * falloff(i) / wsum);
+    m_left[i] -= take;
+    taken     += take;
+}
+<span class="c">// 2) 受け取れなかった分は、一番近い未完成のマスへ回す</span>
+<span class="k">float</span> rest = amount - taken;</pre>
+              <p class="file">Physics/WorkField.cpp</p></div>
+            </div>
+            <div data-i18n="fg.t2.prob"><b>問題点</b><p>試遊で、残り 1% のマスの横を叩いても「もう仕上がっている」と判定され、いつまでも終わらないことがあった。刃先の端のマスも、真上を叩けないため完成できなかった。</p></div>
+            <div data-i18n="fg.t2.fix"><b>解決方法</b><p>判定を「真下のマス」から「一打が届く範囲（重み 0.5 以上）に未完成のマスがあるか」に変えた。また、残りが 3% 未満のマスは完成として扱うようにした。</p></div>
+            <div data-i18n="fg.t2.res"><b>結果・次の改善</b><p>有効な一打 8 回で、片面が必ず仕上がるようになった。打撃の質はスコアだけに影響し、仕事量は変えない。次は、叩き方で形そのものが変わる自由な造形に挑戦したい。</p></div>
+          </div>
         </div>
-        <div class="tech card stub" data-i18n="fg.t3">
-          <div class="tech-head"><h3>③ 工程ステートマシンとレシピ</h3><span class="kw">階層型ステートマシン ／ データ駆動</span></div>
-          <p>（同じ形式で作成予定）1 工程を 1 状態にし、工程の並びと目標値はレシピ（データ）で持つ。前作チェイスの「状態が直書き」という課題への答え。</p>
+
+        <div class="tech card">
+          <div class="tech-head" data-i18n="fg.t3.head">
+            <h3>③ 工程ステートマシンとレシピ</h3>
+            <span class="kw">階層型ステートマシン ／ データ駆動</span>
+          </div>
+          <div class="tech-flow">
+            <div data-i18n="fg.t3.why"><b>選んだ理由</b><p>前作チェイスでは状態がコードに直接書かれていて、状態を増やすたびにコードを直す必要があった。鍛冶は工程が多く、「加熱」のように同じ工程が 2 回出てくる。そこで、工程の並びをデータで持つことにした。</p></div>
+            <div><b data-i18n="fg.t1.howb">実装方法</b><div><p data-i18n="fg.t3.how">ステートマシン本体はチェイスのものを再利用した。1 工程を 1 状態のクラスにした（加熱・鍛造・研ぎ・焼入れ・焼き戻し・試し切り）。工程の順番と画面の案内文は、レシピ（配列のデータ）に書く。工程が終わると <code>AdvanceStep()</code> がレシピの次の工程へ切り替える。シーンの状態（タイトル／プレイ／結果）の中に工程の状態がある、2 層の構造になっている。</p>
+              <pre class="code" data-i18n="fg.t3.code"><span class="c">// レシピ = 工程の並び（データ）。武器を増やす = これを増やす</span>
+<span class="k">const</span> WeaponRecipe ShortSword = { <span class="s">"Short Sword"</span>, {
+    { StepName::Heat,   u8<span class="s">"加熱"</span>,   u8<span class="s">"鉄を炉に入れ、明るい橙色になるまで熱する"</span> },
+    { StepName::Forge,  u8<span class="s">"鍛造"</span>,   u8<span class="s">"金床で、赤いうちに叩いて形を作る"</span> },
+    { StepName::Grind,  u8<span class="s">"研ぎ"</span>,   u8<span class="s">"砥石で刃を研ぐ"</span> },
+    { StepName::Heat,   u8<span class="s">"再加熱"</span>, u8<span class="s">"もう一度、明るい橙色になるまで熱する"</span> }, <span class="c">// 同じ状態を再利用</span>
+    ...
+}};
+
+<span class="k">void</span> SceneForge::AdvanceStep()   <span class="c">// 工程が終わった時に呼ぶ（抜粋）</span>
+{
+    ++m_stepIdx;
+    <span class="k">if</span> (m_stepIdx &gt;= (<span class="k">int</span>)m_recipe-&gt;steps.size()) { FinishGame(); <span class="k">return</span>; }
+    m_stepMachine.ChangeState(StepKey(m_recipe-&gt;steps[m_stepIdx].type));
+}</pre>
+              <p class="file">GameData/WeaponRecipe.cpp ／ SceneForge/SceneForge.cpp</p></div>
+            </div>
+            <div data-i18n="fg.t3.prob"><b>問題点</b><p>審査会で「工程ごとに練習したい」という意見があった。練習のたびに途中の工程から始める処理を書くと、工程ごとに特別なコードが増えてしまう。</p></div>
+            <div data-i18n="fg.t3.fix"><b>解決方法</b><p>練習コースも「何番目の工程から何番目まで」というデータにして、レシピに入れた。コードは変えていない。</p></div>
+            <div data-i18n="fg.t3.res"><b>結果・次の改善</b><p>7 工程（加熱は 2 回）と 5 つの練習コースを、データだけで作れた。次は 2 本目の武器のレシピを足し、本当にコードを変えずに武器を増やせるか確かめたい。</p></div>
+          </div>
         </div>
-        <div class="tech card stub" data-i18n="fg.t4">
-          <div class="tech-head"><h3>④ 試し切りのメッシュカットと剛体</h3><span class="kw">メッシュカット ／ 耳刈り取り法 ／ 逐次インパルス法</span></div>
-          <p>（同じ形式で作成予定）刃の平面でメッシュを 2 つに分け、断面を塞ぎ、切れた側を剛体として落とす。</p>
+
+        <div class="tech card">
+          <div class="tech-head" data-i18n="fg.t4.head">
+            <h3>④ 試し切りのメッシュカットと剛体</h3>
+            <span class="kw">メッシュカット ／ 耳刈り取り法 ／ 逐次インパルス法</span>
+          </div>
+          <div class="tech-flow">
+            <div data-i18n="fg.t4.why"><b>選んだ理由</b><p>「切れた後のモデル」に差し替える方法では、どこを斬っても同じ切れ方になる。刃が通った所で切れるように、メッシュを実際に切ることにした。</p></div>
+            <div><b data-i18n="fg.t1.howb">実装方法</b><div><p data-i18n="fg.t4.how">各頂点が刃の平面の表と裏のどちらにあるかを、符号付き距離で調べる。平面をまたぐ三角形は、交点で分ける。切り口の輪郭は「耳刈り取り法」で三角形に分け、ふたをして閉じた形にする。切れた側は自作の剛体として落とす。</p>
+              <pre class="code" data-i18n="fg.t4.code"><span class="k">for</span> (<span class="k">int</span> it = 0; it &lt; p.contactIters; ++it)   <span class="c">// 全部の接触点を何周も回す</span>
+    <span class="k">for</span> (Contact&amp; c : contacts)
+    {
+        <span class="k">float</span> dj   = (c.targetVn - vn) / EffectiveMassInv(c.r, c.n);
+        <span class="k">float</span> newN = fmaxf(c.accN + dj, 0.0f);  <span class="c">// 1 回ごとでなく合計を 0 以上に制限</span>
+        dj     = newN - c.accN;                 <span class="c">// （地面へ引っぱる力は出さない）</span>
+        c.accN = newN;
+        ApplyImpulseAt(XMVectorScale(c.n, dj), c.r);
+    }</pre>
+              <p class="file">Physics/RigidBody.cpp</p></div>
+            </div>
+            <div data-i18n="fg.t4.prob"><b>問題点</b><p>地面に落ちた破片が、止まらずに震え続けた。最初の版は「動かしてから、めり込んだ分を押し出す」順番で、毎フレーム地面に入っては押し出されていたのが原因だった。</p></div>
+            <div data-i18n="fg.t4.fix"><b>解決方法</b><p>順番を「接触で速度を直してから動かす」に変えた。全部の接触点を何周も回して力積を少しずつ直す「逐次インパルス法」にした。さらに、5mm までのめり込みは許し、それ以上の分だけを数フレームかけて戻すようにした。</p></div>
+            <div data-i18n="fg.t4.res"><b>結果・次の改善</b><p>破片が地面で静かに止まるようになった。次は、反省に書いた通り、斬った瞬間の手応え（見た目と重さ）を良くしたい。</p></div>
+          </div>
+        </div>
+
+        <div class="tech card">
+          <div class="tech-head" data-i18n="fg.t5.head">
+            <h3>⑤ リニア空間 + HDR + ACES トーンマッピング</h3>
+            <span class="kw">ガンマ補正 ／ トーンマッピング</span>
+          </div>
+          <p data-i18n="fg.t5.p">最初は、ガンマのかかった色のまま光を計算し、明るさを 0〜1 で切っていた。そのため光の足し算が正しくならず、画面全体が白っぽく濁っていた。テクスチャをリニア空間に戻して計算し、1 を超える明るさも 16 ビット浮動小数点の画面（HDR）に残し、最後に ACES のトーンマッピングで画面の範囲へ収めるように変えた。炉の火や熱い鉄の明るさを、色を失わずに出せるようになった。</p>
+          <div class="shot-pair">
+            <figure class="shot"><img src="../img/forge/dbg_linear_before.jpg" alt="変更前：画面全体が白っぽく濁っている" loading="lazy"><figcaption data-i18n="fg.t5.before">変更前：白っぽく濁る</figcaption></figure>
+            <figure class="shot"><img src="../img/forge/dbg_linear_after.jpg" alt="変更後：明暗と色がはっきりしている" loading="lazy"><figcaption data-i18n="fg.t5.after">変更後：明暗と色が出る</figcaption></figure>
+          </div>
+          <p class="file">Rendering/PostProcess.cpp ／ Engine/Texture.cpp</p>
         </div>
       </section>
 
@@ -161,6 +243,7 @@ m_lift += m_vel * dt;  <span class="c">// 新しい速度で位置を動かす</
         <p class="eyebrow">AI</p>
         <h2 data-i18n="fg.ai.h">AI の使い方</h2>
         <p data-i18n="fg.ai.p">実装の下書きと技術の調査に AI（Claude）を使いました。ただし、何を作るか・どの仕組みを採るか・数値をどうするかは自分で決めています。AI のコードは仕組みを説明してもらい、面接で自分の言葉で説明できるまで理解してから使いました。AI の案を採らなかった場面もあります。例えば AI は、ミスが溜まると失敗になる「廃棄率」を作りましたが、就職作品は企業の方に試遊してもらうもので、一度のミスで最初からやり直すのは時間の無駄になると判断し、削除しました。</p>
+        <figure class="shot"><img src="../img/forge/dbg_spoil_refs.jpg" alt="Visual Studio で廃棄率 m_spoil の参照 10 か所を一覧表示した画面" loading="lazy"><figcaption data-i18n="fg.ai.cap">削除する前に、廃棄率（m_spoil）を使っている 10 か所をすべて確認した記録</figcaption></figure>
       </section>
 
       <section id="next">

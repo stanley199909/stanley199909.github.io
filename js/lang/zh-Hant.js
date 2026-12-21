@@ -170,15 +170,66 @@ m_lift += m_vel * dt;  <span class="c">// 再用新的速度移動位置</span>`
   'fg.t1.prob': '<b>問題</b><p>處理瞬間變重、一幀的時間（dt）變大時，彈簧會擺動過頭，動作就壞了。</p>',
   'fg.t1.fix': '<b>解決方法</b><p>給 dt 設上限，積分改用「先更新速度」的半隱式歐拉法。在相同計算量下，比普通（顯式）歐拉法更穩定。</p>',
   'fg.t1.res': '<b>結果與下一步</b><p>敲擊力度會隨蓄力時間改變，手上能分辨出重的一錘和輕的一錘。下一步，我想讓回彈隨錘子打中的位置而變化。</p>',
-  'fg.t2': `
-          <div class="tech-head"><h3>② 從敲擊位置推進形狀的鍛造模型</h3><span class="kw">按高斯分佈分配</span></div>
-          <p>（將以相同格式補充）把敲擊的量分配給周圍的格子，多出來的部分轉給附近還沒完成的格子，讓每一錘都一定會變成形狀。</p>`,
-  'fg.t3': `
-          <div class="tech-head"><h3>③ 工序狀態機與配方</h3><span class="kw">階層式狀態機 ／ 資料驅動</span></div>
-          <p>（將以相同格式補充）一道工序對應一個狀態，工序的順序和目標值放在配方（資料）裏。這是對前作「狀態機追逐」中「狀態直接寫死在程式碼裏」這個問題的回答。</p>`,
-  'fg.t4': `
-          <div class="tech-head"><h3>④ 試斬的網格切割與剛體</h3><span class="kw">網格切割 ／ 耳切法 ／ 序列衝量法</span></div>
-          <p>（將以相同格式補充）沿刀刃的平面把網格分成兩份，封上切面，被切下的一側作為剛體掉落。</p>`,
+  'fg.t2.head': '<h3>② 從敲擊位置推進形狀的鍛造模型</h3><span class="kw">按高斯分佈分配</span>',
+  'fg.t2.why': '<b>選擇理由</b><p>如果鐵不從敲擊的位置開始變化，就感受不到「是我這一錘讓形狀前進了」。另一方面，如果形狀完全由敲法決定（自由造型），第一次玩的人很難做到完成。所以我做了一個「敲在哪裏會反映在形狀上，但一定能完成」的機制。</p>',
+  'fg.t2.how': '把劍身沿長度方向分成 20 格，每格記錄「剩餘工作量」。一次好的敲擊，會以打中的位置為中心，按高斯分佈的權重從周圍的格子扣除工作量。已經完成的格子接收不了的部分，轉給最近的未完成格子。畫面上，則按每格的進度，把頂點從粗坯模型插值（morph）到成品模型。',
+  'fg.t2.code': `<span class="c">// 1) 按高斯分佈的權重，把工作量分給未完成的格子</span>
+<span class="k">for</span> (<span class="k">int</span> i = 0; i &lt; N; ++i)
+{
+    <span class="k">if</span> (m_left[i] &lt;= 0.0f) <span class="k">continue</span>;               <span class="c">// 已完成的格子不接收</span>
+    <span class="k">float</span> take = fminf(m_left[i], amount * falloff(i) / wsum);
+    m_left[i] -= take;
+    taken     += take;
+}
+<span class="c">// 2) 接收不了的部分，轉給最近的未完成格子</span>
+<span class="k">float</span> rest = amount - taken;`,
+  'fg.t2.prob': '<b>問題</b><p>試玩時，在只剩 1% 的格子旁邊敲，會被判定為「已經完成」，結果一直無法完成。劍尖末端的格子也因為錘子打不到正上方而無法完成。</p>',
+  'fg.t2.fix': '<b>解決方法</b><p>把判定從「錘子正下方的格子」改成「一錘能影響的範圍內（權重 0.5 以上）有沒有未完成的格子」。另外，剩餘不到 3% 的格子視為已完成。</p>',
+  'fg.t2.res': '<b>結果與下一步</b><p>現在有效敲擊 8 次，一面就一定會完成。敲擊的好壞只影響分數，不改變工作量。下一步，我想挑戰由敲法直接改變形狀的自由造型。</p>',
+
+  'fg.t3.head': '<h3>③ 工序狀態機與配方</h3><span class="kw">階層式狀態機 ／ 資料驅動</span>',
+  'fg.t3.why': '<b>選擇理由</b><p>前作「狀態機追逐」的狀態直接寫在程式碼裏，每增加一個狀態都要改程式碼。打鐵的工序很多，而且像「加熱」這樣的工序會出現兩次。所以我決定用資料來保存工序的順序。</p>',
+  'fg.t3.how': '狀態機本體沿用了「狀態機追逐」的程式碼。一道工序對應一個狀態類別（加熱、鍛打、研磨、淬火、回火、試斬）。工序的順序和畫面上的提示文字寫在配方（陣列資料）裏。工序結束時，<code>AdvanceStep()</code> 會切換到配方裏的下一道工序。場景本身的狀態（標題／遊玩／結果）之中再包含工序的狀態，形成兩層結構。',
+  'fg.t3.code': `<span class="c">// 配方 = 工序的順序（資料）。增加武器 = 增加這個</span>
+<span class="k">const</span> WeaponRecipe ShortSword = { <span class="s">"Short Sword"</span>, {
+    { StepName::Heat,   u8<span class="s">"加熱"</span>,   u8<span class="s">"..."</span> },   <span class="c">// 加熱</span>
+    { StepName::Forge,  u8<span class="s">"鍛造"</span>,   u8<span class="s">"..."</span> },   <span class="c">// 鍛打</span>
+    { StepName::Grind,  u8<span class="s">"研ぎ"</span>,   u8<span class="s">"..."</span> },   <span class="c">// 研磨</span>
+    { StepName::Heat,   u8<span class="s">"再加熱"</span>, u8<span class="s">"..."</span> },   <span class="c">// 再加熱：重複使用同一個狀態</span>
+    ...
+}};
+
+<span class="k">void</span> SceneForge::AdvanceStep()   <span class="c">// 工序結束時呼叫（節錄）</span>
+{
+    ++m_stepIdx;
+    <span class="k">if</span> (m_stepIdx &gt;= (<span class="k">int</span>)m_recipe-&gt;steps.size()) { FinishGame(); <span class="k">return</span>; }
+    m_stepMachine.ChangeState(StepKey(m_recipe-&gt;steps[m_stepIdx].type));
+}`,
+  'fg.t3.prob': '<b>問題</b><p>校內評審時，有人希望能按工序分別練習。如果每次練習都寫一段「從中間工序開始」的處理，每道工序都會多出專用的程式碼。</p>',
+  'fg.t3.fix': '<b>解決方法</b><p>把練習課程也做成「從第幾道工序到第幾道」的資料，放進配方裏。程式碼沒有改。</p>',
+  'fg.t3.res': '<b>結果與下一步</b><p>7 道工序（加熱出現 2 次）和 5 個練習課程，都只靠資料就做出來了。下一步，我想加入第二把武器的配方，驗證是否真的不改程式碼就能增加武器。</p>',
+
+  'fg.t4.head': '<h3>④ 試斬的網格切割與剛體</h3><span class="kw">網格切割 ／ 耳切法 ／ 序列衝量法</span>',
+  'fg.t4.why': '<b>選擇理由</b><p>如果換成預先做好的「切開後的模型」，無論砍在哪裏，切法都一樣。為了讓刀刃經過的地方真的被切開，我選擇實際切割網格。</p>',
+  'fg.t4.how': '用有號距離判斷每個頂點在刀刃平面的正面還是背面。跨越平面的三角形在交點處分割。切口的輪廓用「耳切法」分成三角形，封上蓋子，讓每塊都保持封閉的形狀。被切下的一側作為自己寫的剛體掉落。',
+  'fg.t4.code': `<span class="k">for</span> (<span class="k">int</span> it = 0; it &lt; p.contactIters; ++it)   <span class="c">// 把所有接觸點反覆跑好幾輪</span>
+    <span class="k">for</span> (Contact&amp; c : contacts)
+    {
+        <span class="k">float</span> dj   = (c.targetVn - vn) / EffectiveMassInv(c.r, c.n);
+        <span class="k">float</span> newN = fmaxf(c.accN + dj, 0.0f);  <span class="c">// 限制的是累計值，而不是每一次</span>
+        dj     = newN - c.accN;                 <span class="c">// （不會產生把物體拉進地面的力）</span>
+        c.accN = newN;
+        ApplyImpulseAt(XMVectorScale(c.n, dj), c.r);
+    }`,
+  'fg.t4.prob': '<b>問題</b><p>掉到地上的碎塊一直抖動，停不下來。第一版的順序是「先移動，再把陷進地面的部分推出來」，所以每一幀都會陷進地面又被推出來。</p>',
+  'fg.t4.fix': '<b>解決方法</b><p>把順序改成「先用接觸修正速度，再移動」。改用「序列衝量法」，把所有接觸點反覆跑好幾輪，一點一點修正衝量。另外允許 5mm 以內的穿透，只把超出的部分分幾幀推回去。</p>',
+  'fg.t4.res': '<b>結果與下一步</b><p>碎塊現在會安靜地停在地上。下一步，就像反省裏寫的，我想改善斬中那一瞬間的手感（畫面與重量感）。</p>',
+
+  'fg.t5.head': '<h3>⑤ 線性空間 + HDR + ACES 色調映射</h3><span class="kw">伽馬校正 ／ 色調映射</span>',
+  'fg.t5.p': '一開始，我直接用帶伽馬的顏色計算光照，並把亮度截斷在 0～1。光的疊加因此不正確，整個畫面發白、發灰。後來改成把貼圖轉回線性空間計算，超過 1 的亮度保留在 16 位元浮點的畫面（HDR）裏，最後用 ACES 色調映射壓進螢幕能顯示的範圍。爐火和燒紅的鐵現在能很亮，同時不失去顏色。',
+  'fg.t5.before': '修改前：畫面發白、發灰',
+  'fg.t5.after': '修改後：明暗和顏色清楚',
+  'fg.ai.cap': '刪除之前，我確認了所有用到廢品率（m_spoil）的 10 個地方',
   'fg.pt.h': '試玩與改進',
   'fg.pt.intro': '在校內評審和同學試玩中，觀察玩家在哪裏卡住，然後重新製作。',
   'fg.pt.list': `

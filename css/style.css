@@ -241,3 +241,12 @@ video { clip-path: inset(1px); }
 /* Chinese text uses Chinese fonts (the Japanese font draws some characters in Japanese shapes). */
 html:lang(zh-Hans) body { font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; }
 html:lang(zh-Hant) body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+
+/* ---------- screenshots inside the FORGE page (debug records, before/after) ---------- */
+pre.code .s { color: #A6C98C; }
+.tech > p { margin: 12px 0 0; font-size: 15px; }
+.shot { margin: 14px 0 0; }
+.shot img { width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); }
+.shot figcaption { font-size: 12px; color: var(--muted); margin-top: 5px; }
+.shot-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 860px) { .shot-pair { grid-template-columns: 1fr; gap: 0; } }

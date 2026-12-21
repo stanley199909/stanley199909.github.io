@@ -172,15 +172,66 @@ m_lift += m_vel * dt;  <span class="c">// then move with the new velocity</span>
   'fg.t1.prob': '<b>Problem</b><p>When processing briefly slows down and one frame\'s time (dt) gets large, the spring swings too far and the motion breaks.</p>',
   'fg.t1.fix': '<b>Solution</b><p>I capped dt and used the symplectic Euler method, which updates the velocity first. For the same cost, it is more stable than the plain (explicit) Euler method.</p>',
   'fg.t1.res': '<b>Result / next step</b><p>The strike strength now changes with how long you charge, so you can feel the difference between a heavy blow and a light one. Next, I want the bounce to change with where the hammer hits.</p>',
-  'fg.t2': `
-          <div class="tech-head"><h3>② A forging model where the shape progresses from where you strike</h3><span class="kw">Distribution by Gaussian</span></div>
-          <p>(Full write-up in the same format coming soon) The amount you strike is spread to the surrounding cells, and any excess goes to nearby unfinished cells, so every strike always becomes shape.</p>`,
-  'fg.t3': `
-          <div class="tech-head"><h3>③ Step state machine and recipes</h3><span class="kw">Hierarchical state machine / data-driven</span></div>
-          <p>(Full write-up in the same format coming soon) Each step is one state, and the order of steps and their targets are held in a recipe (data). This answers the problem in my earlier game Chase, where states were hard-coded.</p>`,
-  'fg.t4': `
-          <div class="tech-head"><h3>④ Mesh slicing and rigid bodies for the test cut</h3><span class="kw">Mesh slicing / ear clipping / sequential impulses</span></div>
-          <p>(Full write-up in the same format coming soon) The mesh is split in two along the blade\'s plane, the cross-section is capped, and the cut-off side falls as a rigid body.</p>`,
+  'fg.t2.head': '<h3>② A forging model where the shape progresses from where you strike</h3><span class="kw">Gaussian-weighted distribution</span>',
+  'fg.t2.why': '<b>Why I chose it</b><p>If the iron does not change where you strike, you cannot feel that "my blow moved the shape forward." On the other hand, with free-form shaping where the result depends entirely on how you strike, a first-time player can never reach a finished sword. So I built a system where "where you strike shows in the shape, but the sword is always completed."</p>',
+  'fg.t2.how': 'The blade is divided into 20 cells along its length, and each cell holds its "remaining work." A good strike removes work from the surrounding cells with Gaussian weights centred on the impact point. Any amount a finished cell cannot take goes to the nearest unfinished cell. Visually, the vertices are interpolated (morphed) from the rough model toward the finished model according to each cell\'s progress.',
+  'fg.t2.code': `<span class="c">// 1) Share the work among unfinished cells by Gaussian weight</span>
+<span class="k">for</span> (<span class="k">int</span> i = 0; i &lt; N; ++i)
+{
+    <span class="k">if</span> (m_left[i] &lt;= 0.0f) <span class="k">continue</span>;               <span class="c">// finished cells take nothing</span>
+    <span class="k">float</span> take = fminf(m_left[i], amount * falloff(i) / wsum);
+    m_left[i] -= take;
+    taken     += take;
+}
+<span class="c">// 2) What could not be taken goes to the nearest unfinished cell</span>
+<span class="k">float</span> rest = amount - taken;`,
+  'fg.t2.prob': '<b>Problem</b><p>In a playtest, striking next to a cell with 1% left was judged "already finished," so the face could never be completed. Cells at the very tip could not be finished either, because the hammer cannot land directly above them.</p>',
+  'fg.t2.fix': '<b>Solution</b><p>I changed the check from "the cell directly under the hammer" to "is there an unfinished cell within the strike\'s reach (weight 0.5 or more)." Cells with less than 3% left are now treated as finished.</p>',
+  'fg.t2.res': '<b>Result / next step</b><p>One face is now always finished after exactly 8 valid strikes. The quality of a strike affects only the score, never the amount of work. Next, I want to try free-form shaping, where how you strike changes the shape itself.</p>',
+
+  'fg.t3.head': '<h3>③ Step state machine and recipes</h3><span class="kw">Hierarchical state machine / data-driven</span>',
+  'fg.t3.why': '<b>Why I chose it</b><p>In my earlier game Chase, the states were written directly in code, so adding a state meant changing the code. Blacksmithing has many steps, and some appear twice (like heating). So I decided to hold the order of steps as data.</p>',
+  'fg.t3.how': 'I reused the state machine from Chase. Each step is one state class (heat, forge, grind, quench, temper, test cut). The order of steps and the on-screen guide text are written in a recipe (an array of data). When a step ends, <code>AdvanceStep()</code> switches to the next step in the recipe. The steps live inside the scene\'s own states (title / play / result), giving a two-layer structure.',
+  'fg.t3.code': `<span class="c">// Recipe = the order of steps (data). More weapons = more of these</span>
+<span class="k">const</span> WeaponRecipe ShortSword = { <span class="s">"Short Sword"</span>, {
+    { StepName::Heat,   u8<span class="s">"加熱"</span>,   u8<span class="s">"..."</span> },   <span class="c">// heat</span>
+    { StepName::Forge,  u8<span class="s">"鍛造"</span>,   u8<span class="s">"..."</span> },   <span class="c">// forge</span>
+    { StepName::Grind,  u8<span class="s">"研ぎ"</span>,   u8<span class="s">"..."</span> },   <span class="c">// grind</span>
+    { StepName::Heat,   u8<span class="s">"再加熱"</span>, u8<span class="s">"..."</span> },   <span class="c">// reheat: the same state reused</span>
+    ...
+}};
+
+<span class="k">void</span> SceneForge::AdvanceStep()   <span class="c">// called when a step ends (excerpt)</span>
+{
+    ++m_stepIdx;
+    <span class="k">if</span> (m_stepIdx &gt;= (<span class="k">int</span>)m_recipe-&gt;steps.size()) { FinishGame(); <span class="k">return</span>; }
+    m_stepMachine.ChangeState(StepKey(m_recipe-&gt;steps[m_stepIdx].type));
+}`,
+  'fg.t3.prob': '<b>Problem</b><p>At a school review, players said they wanted to practise each step on its own. Writing special code to start from a middle step would add custom code for every step.</p>',
+  'fg.t3.fix': '<b>Solution</b><p>I made the practice courses data too ("from step N to step M") and put them in the recipe. No code was changed.</p>',
+  'fg.t3.res': '<b>Result / next step</b><p>The 7 steps (heating appears twice) and 5 practice courses were built from data alone. Next, I want to add a second weapon recipe to confirm that weapons really can be added without changing code.</p>',
+
+  'fg.t4.head': '<h3>④ Mesh slicing and rigid bodies for the test cut</h3><span class="kw">Mesh slicing / ear clipping / sequential impulses</span>',
+  'fg.t4.why': '<b>Why I chose it</b><p>Swapping in a pre-made "already cut" model gives the same cut wherever you strike. To make it cut exactly where the blade passed, I slice the mesh for real.</p>',
+  'fg.t4.how': 'For each vertex, a signed distance tells which side of the blade\'s plane it is on. Triangles that cross the plane are split at the crossing points. The outline of the cut is triangulated with ear clipping and capped, so each piece stays a closed solid. The cut-off side falls as a self-built rigid body.',
+  'fg.t4.code': `<span class="k">for</span> (<span class="k">int</span> it = 0; it &lt; p.contactIters; ++it)   <span class="c">// loop over every contact several times</span>
+    <span class="k">for</span> (Contact&amp; c : contacts)
+    {
+        <span class="k">float</span> dj   = (c.targetVn - vn) / EffectiveMassInv(c.r, c.n);
+        <span class="k">float</span> newN = fmaxf(c.accN + dj, 0.0f);  <span class="c">// clamp the running total, not each step,</span>
+        dj     = newN - c.accN;                 <span class="c">// so it never pulls the body into the ground</span>
+        c.accN = newN;
+        ApplyImpulseAt(XMVectorScale(c.n, dj), c.r);
+    }`,
+  'fg.t4.prob': '<b>Problem</b><p>Pieces that fell on the ground kept trembling and never settled. The first version moved the body first and then pushed it out of the ground, so every frame it sank in and was pushed out again.</p>',
+  'fg.t4.fix': '<b>Solution</b><p>I changed the order to "fix the velocity with the contacts, then move." I used sequential impulses, which loop over all contact points several times and correct the impulses little by little. I also allow up to 5 mm of overlap and only push back the overlap beyond that, over several frames.</p>',
+  'fg.t4.res': '<b>Result / next step</b><p>The pieces now come to rest quietly on the ground. Next, as written in my reflection, I want to improve the feel of the moment of cutting (visuals and weight).</p>',
+
+  'fg.t5.head': '<h3>⑤ Linear space + HDR + ACES tone mapping</h3><span class="kw">Gamma correction / tone mapping</span>',
+  'fg.t5.p': 'At first, lighting was calculated on gamma-encoded colours, and brightness was clipped to 0–1. Light did not add up correctly, so the whole image looked washed out and milky. I changed it to convert textures to linear space for the calculations, keep brightness above 1 in a 16-bit floating-point (HDR) image, and finally fit it to the screen with ACES tone mapping. The forge fire and hot iron can now be bright without losing their colour.',
+  'fg.t5.before': 'Before: washed out and milky',
+  'fg.t5.after': 'After: clear contrast and colour',
+  'fg.ai.cap': 'Before deleting it, I checked all 10 places that used the scrap rate (m_spoil)',
   'fg.pt.h': 'Playtesting and improvement',
   'fg.pt.intro': 'At school reviews and classmates\' playtests, I watched where players got stuck and rebuilt the game.',
   'fg.pt.list': `
