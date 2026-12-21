@@ -229,3 +229,15 @@ video { clip-path: inset(1px); }
 @media (max-width: 860px) { .about-me .game-ref { margin-left: 18px; } }
 /* Same frame for every thumbnail inside the story cards (KCD2's Steam banner ratio), so cards line up */
 .story .game-ref img { aspect-ratio: 460 / 215; object-fit: cover; }
+
+/* ---------- language menu (same pill look as the Drive link) ---------- */
+.lang-select {
+  font: inherit; font-size: 14px; color: var(--ink); background: var(--bar);
+  border: 1px solid #666; border-radius: 999px; padding: 3px 10px; cursor: pointer;
+}
+.lang-select:hover, .lang-select:focus { border-color: var(--accent); outline: none; }
+@media (max-width: 860px) { .lang-select { font-size: 12px; padding: 2px 6px; } }
+
+/* Chinese text uses Chinese fonts (the Japanese font draws some characters in Japanese shapes). */
+html:lang(zh-Hans) body { font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+html:lang(zh-Hant) body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
