@@ -63,6 +63,21 @@ window.I18N_DICT['zh-Hans'] = {
               <dd><ul><li>Assimp</li><li>XAudio2</li><li>SDL3</li><li>Dear ImGui</li><li>DirectXTex</li></ul></dd>`,
   'forge.more': '查看详细作品说明 →',
 
+  'er.sum': '个人制作，Unity（C#）。滑铲、射击、一路冲到底的第一人称射击游戏。共 3 关',
+  'er.dl': `
+              <dt>个人制作</dt>
+              <dd>制作时间：3 天</dd>
+              <dd>制作缘由：想把第一个冲进敌阵的爽快感，浓缩进一个短小的游戏！</dd>
+              <dt>概要</dt>
+              <dd><ul><li>只有滑铲的时候，才能又快又能开枪</li><li>滑铲每 1.5 秒一次。打倒敌人就能马上再滑</li><li>每关 30 秒～2 分钟，按时间评 S～C</li></ul></dd>
+              <dt>实现技术</dt>
+              <dd><ul><li>游戏规则与 Unity 分离，用单元测试检查</li><li>敌人的行为是一个状态一个类的状态机，种类的差别只在数据（ScriptableObject）</li><li>玩家和界面做成一个 Prefab，全部关卡共用</li><li>59 个自动测试 + 会自己跑关卡的机器人</li></ul></dd>
+              <dt>一句话</dt>
+              <dd>有一处布置，机器人过得去，我自己玩却躲不开。于是按人的操作误差调整了间隔，并把“不减速也能通过”定为所有关卡的规则。实现使用了 AI（Claude），玩法方向和难度由我自己试玩后决定。</dd>
+              <dt>素材</dt>
+              <dd>BGM：Hyper Ultra-Racing / cynicmusic（CC0）<br>枪声：Vincent Sevedge（<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>，有加工）</dd>`,
+  'er.pv': '观看宣传片（42 秒，有声音）→',
+
   'bbb.sum': '团队制作，DirectX 2D。随着节奏闪避并反弹 Boss 攻击的节奏动作游戏',
   'bbb.dl': `
               <dt>团队制作</dt>

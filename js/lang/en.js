@@ -65,6 +65,21 @@ window.I18N_DICT['en'] = {
               <dd><ul><li>Assimp</li><li>XAudio2</li><li>SDL3</li><li>Dear ImGui</li><li>DirectXTex</li></ul></dd>`,
   'forge.more': 'See the full project description →',
 
+  'er.sum': 'Solo project, Unity (C#). A first-person shooter where you slide, shoot and never stop. 3 stages',
+  'er.dl': `
+              <dt>Solo project</dt>
+              <dd>Development time: 3 days</dd>
+              <dd>Why I made it: to pack the thrill of being the first one through the door into a short game</dd>
+              <dt>Overview</dt>
+              <dd><ul><li>Only while sliding can you be fast and shoot at the same time</li><li>One slide every 1.5 seconds. Defeat an enemy and you can slide again at once</li><li>30 seconds to 2 minutes per stage, ranked S to C by time</li></ul></dd>
+              <dt>Techniques</dt>
+              <dd><ul><li>Game rules kept separate from Unity and checked with unit tests</li><li>Enemy behaviour is a state machine with one class per state; enemy types differ only in data (ScriptableObject)</li><li>Player and screens are one prefab shared by every stage</li><li>59 automated tests + a bot that runs the stages by itself</li></ul></dd>
+              <dt>Comment</dt>
+              <dd>One layout could be cleared by the bot but not by me. I widened the gaps to allow for human timing, and made "you can always get through without slowing down" a rule for every stage. I used AI (Claude) for the implementation, and decided the direction and difficulty by playing it myself.</dd>
+              <dt>Assets</dt>
+              <dd>BGM: Hyper Ultra-Racing / cynicmusic (CC0)<br>Gunshot: Vincent Sevedge (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, edited)</dd>`,
+  'er.pv': 'Watch the trailer (42 s, with sound) →',
+
   'bbb.sum': 'Team project, DirectX 2D. A rhythm action game where you dodge and deflect a boss\'s attacks to the beat',
   'bbb.dl': `
               <dt>Team project</dt>

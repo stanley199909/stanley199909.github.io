@@ -63,6 +63,21 @@ window.I18N_DICT['zh-Hant'] = {
               <dd><ul><li>Assimp</li><li>XAudio2</li><li>SDL3</li><li>Dear ImGui</li><li>DirectXTex</li></ul></dd>`,
   'forge.more': '查看詳細作品說明 →',
 
+  'er.sum': '個人製作，Unity（C#）。滑鏟、射擊、一路衝到底的第一人稱射擊遊戲。共 3 關',
+  'er.dl': `
+              <dt>個人製作</dt>
+              <dd>製作時間：3 天</dd>
+              <dd>製作緣由：想把第一個衝進敵陣的爽快感，濃縮進一個短小的遊戲！</dd>
+              <dt>概要</dt>
+              <dd><ul><li>只有滑鏟的時候，才能又快又能開槍</li><li>滑鏟每 1.5 秒一次。打倒敵人就能馬上再滑</li><li>每關 30 秒～2 分鐘，按時間評 S～C</li></ul></dd>
+              <dt>實作技術</dt>
+              <dd><ul><li>遊戲規則與 Unity 分離，用單元測試檢查</li><li>敵人的行為是一個狀態一個類別的狀態機，種類的差別只在資料（ScriptableObject）</li><li>玩家和介面做成一個 Prefab，全部關卡共用</li><li>59 個自動測試 + 會自己跑關卡的機器人</li></ul></dd>
+              <dt>一句話</dt>
+              <dd>有一處佈置，機器人過得去，我自己玩卻躲不開。於是按人的操作誤差調整了間隔，並把「不減速也能通過」定為所有關卡的規則。實作使用了 AI（Claude），玩法方向和難度由我自己試玩後決定。</dd>
+              <dt>素材</dt>
+              <dd>BGM：Hyper Ultra-Racing / cynicmusic（CC0）<br>槍聲：Vincent Sevedge（<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>，有加工）</dd>`,
+  'er.pv': '觀看宣傳片（42 秒，有聲音）→',
+
   'bbb.sum': '團隊製作，DirectX 2D。隨著節奏閃避並反彈 Boss 攻擊的節奏動作遊戲',
   'bbb.dl': `
               <dt>團隊製作</dt>
