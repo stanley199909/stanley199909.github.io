@@ -79,6 +79,7 @@ window.I18N_DICT['en'] = {
               <dt>Assets</dt>
               <dd>BGM: Hyper Ultra-Racing / cynicmusic (CC0)<br>Gunshot: Vincent Sevedge (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, edited)</dd>`,
   'er.pv': 'Watch the trailer (42 s, with sound) →',
+  'er.src': 'Source code (GitHub) →',
 
   'bbb.sum': 'Team project, DirectX 2D. A rhythm action game where you dodge and deflect a boss\'s attacks to the beat',
   'bbb.dl': `

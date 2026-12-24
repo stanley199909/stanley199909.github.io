@@ -77,6 +77,7 @@ window.I18N_DICT['zh-Hant'] = {
               <dt>素材</dt>
               <dd>BGM：Hyper Ultra-Racing / cynicmusic（CC0）<br>槍聲：Vincent Sevedge（<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>，有加工）</dd>`,
   'er.pv': '觀看宣傳片（42 秒，有聲音）→',
+  'er.src': '原始碼（GitHub）→',
 
   'bbb.sum': '團隊製作，DirectX 2D。隨著節奏閃避並反彈 Boss 攻擊的節奏動作遊戲',
   'bbb.dl': `
