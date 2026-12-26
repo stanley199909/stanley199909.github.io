@@ -77,7 +77,7 @@ window.I18N_DICT['en'] = {
               <dt>Overview</dt>
               <dd><ul><li>Only while sliding can you be fast and shoot at the same time</li><li>One slide every 1.5 seconds. Defeat an enemy and you can slide again at once</li><li>30 seconds to 2 minutes per stage, ranked S to C by time</li></ul></dd>
               <dt>Techniques</dt>
-              <dd><ul><li>Game rules kept separate from Unity and checked with unit tests</li><li>Enemy behaviour is a state machine with one class per state; enemy types differ only in data (ScriptableObject)</li><li>Player and screens are one prefab shared by every stage</li><li>59 automated tests + a bot that runs the stages by itself</li></ul></dd>
+              <dd><ul><li>Game rules kept separate from Unity and checked with unit tests</li><li>Enemy behaviour is a state machine with one class per state; enemy types differ only in data (ScriptableObject)</li><li>Player and screens are one prefab shared by every stage</li><li>62 automated tests + a bot that runs the stages by itself</li></ul></dd>
               <dt>Comment</dt>
               <dd>One layout could be cleared by the bot but not by me. I widened the gaps to allow for human timing, and made "you can always get through without slowing down" a rule for every stage. I used AI (Claude) for the implementation, and decided the direction and difficulty by playing it myself.</dd>
               <dt>Assets</dt>
