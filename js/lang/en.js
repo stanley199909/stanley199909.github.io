@@ -183,7 +183,7 @@ window.I18N_DICT['en'] = {
   'fg.t1.note': 'Right after the second strike I force a frame drop (5 frames of 0.12 s each). On the left, the dt limit is removed and the plain Euler method is used.',
   'fg.t2.after': 'After: one strike beside it finishes the blade',
   'fg.t2.before': 'Before (recreated): the cell with 1% left never finishes, however often you strike',
-  'fg.t2.note': 'Same scene, same input. The display at the bottom was added for this explanation and does not appear in the game.',
+  'fg.t2.note': 'Same scene, same input. The circle, the labels and the cells at the bottom were added for this explanation and do not appear in the game.',
   'fg.t3.cap': 'The start of each of the 7 steps (excerpt). Both heating steps run on the same state class, and the guide text comes from the recipe.',
   'fg.t4.after': 'After: it comes to rest soon after landing',
   'fg.t4.before': 'Before (recreated): on the ground the speed never reaches 0, so the piece keeps trembling',

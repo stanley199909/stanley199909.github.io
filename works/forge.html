@@ -143,10 +143,10 @@ m_lift += m_vel * dt;  <span class="c">// 新しい速度で位置を動かす</
             <span class="kw">ガウス分布による配分</span>
           </div>
           <div class="shot-pair" data-compare>
-            <figure class="shot"><video src="../asset/video/fg_t2_before.mp4" poster="../img/forge/v_t2_before.jpg" muted playsinline controls preload="none"></video><figcaption data-i18n="fg.t2.before">改善前（再現）：何回叩いても、残り 1% のマスが終わらない</figcaption></figure>
-            <figure class="shot"><video src="../asset/video/fg_t2_after.mp4" poster="../img/forge/v_t2_after.jpg" muted playsinline controls preload="none"></video><figcaption data-i18n="fg.t2.after">改善後：隣を 1 回叩けば仕上がる</figcaption></figure>
+            <figure class="shot"><video src="../asset/video/fg_t2_before.mp4?v=2" poster="../img/forge/v_t2_before.jpg?v=2" muted playsinline controls preload="none"></video><figcaption data-i18n="fg.t2.before">改善前（再現）：何回叩いても、残り 1% のマスが終わらない</figcaption></figure>
+            <figure class="shot"><video src="../asset/video/fg_t2_after.mp4?v=2" poster="../img/forge/v_t2_after.jpg?v=2" muted playsinline controls preload="none"></video><figcaption data-i18n="fg.t2.after">改善後：隣を 1 回叩けば仕上がる</figcaption></figure>
           </div>
-          <p class="shot-note" data-i18n="fg.t2.note">同じ場面・同じ操作です。下の表示は、説明のために付けたものです（ゲームには出ません）。</p>
+          <p class="shot-note" data-i18n="fg.t2.note">同じ場面・同じ操作です。丸印・文字・下のマスは、説明のために付けたものです（ゲームには出ません）。</p>
           <div class="tech-flow">
             <div data-i18n="fg.t2.why"><b>選んだ理由</b><p>叩いた場所から鉄が変わらないと、「自分の一打で形が進んでいる」と感じられない。一方で、叩き方しだいで形が決まる自由な造形では、初めて遊ぶ人が完成までたどり着けない。そこで「どこを叩いたかは形に出る、ただし必ず完成する」仕組みを作った。</p></div>
             <div><b data-i18n="fg.t1.howb">実装方法</b><div><p data-i18n="fg.t2.how">刃を長さ方向に 20 マスに分け、各マスに「残りの仕事量」を持たせる。良い一打は、当たった位置を中心に、ガウス分布の重みで周りのマスから仕事量を減らす。仕上がったマスが受け取れない分は、一番近い未完成のマスへ回す。見た目は、各マスの進み具合に合わせて、粗い形のモデルから完成形のモデルへ頂点を補間（モーフ）して変える。</p>
@@ -298,9 +298,9 @@ m_lift += m_vel * dt;  <span class="c">// 新しい速度で位置を動かす</
 <footer>
   <p class="copyright" data-i18n="foot.copy">© 2026 曾 俊ホウ. All rights reserved. ／ 他社タイトルの画像の権利は、各権利者に帰属します</p>
 </footer>
-<script src="../js/lang/en.js?v=9"></script>
-<script src="../js/lang/zh-Hans.js?v=9"></script>
-<script src="../js/lang/zh-Hant.js?v=9"></script>
+<script src="../js/lang/en.js?v=10"></script>
+<script src="../js/lang/zh-Hans.js?v=10"></script>
+<script src="../js/lang/zh-Hant.js?v=10"></script>
 <script src="../js/i18n.js?v=1"></script>
 <script src="../js/compare.js?v=1"></script>
 </body>
