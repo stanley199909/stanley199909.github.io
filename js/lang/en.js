@@ -17,7 +17,7 @@ window.I18N_DICT['en'] = {
   'me.creed': 'A world where you can live<br>another life.',
   'me.2h': 'World of Warcraft, the game that gave me a second life',
   'me.2p': 'My favourite game is World of Warcraft. What mattered most to me was being able to choose a faction and a race. I chose an orc of the Horde. I was drawn to its values, which respect strength and ability, and to its raw, primitive buildings, which you hardly ever see today. I felt, "this is where I belong."',
-  'me.2p2': 'In World of Warcraft, defeating enemies or taking on dungeons is not something I always need. I earn money, build a house, and share ideas with like-minded friends. As I spent my time that way, I found I had another life in that world. Being able to live a life apart from reality: that is what makes games appealing to me.',
+  'me.2p2': 'In World of Warcraft, fighting is not the only way to play. Some days I play PvP, some days I collect gear for its looks, and some days I level my professions. Other days I earn gold, build my house, or trade opinions with friends I get along with. Because I decide what to do, I can simply be myself in that world. Over time, it became a second life of my own. That is what draws me to games.',
   'me.2p3': 'In FORGE, the main character is not a hero who fights with a sword but a blacksmith who makes one. One reason is that I wanted to create the feeling of working and living in that world.',
   'me.2cap': 'My character (an orc). ',
   'me.3h': 'What I want to make, and what people can play',
