@@ -250,3 +250,21 @@ pre.code .s { color: #A6C98C; }
 .shot figcaption { font-size: 12px; color: var(--muted); margin-top: 5px; }
 .shot-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 860px) { .shot-pair { grid-template-columns: 1fr; gap: 0; } }
+
+/* ---------- before / after videos, lists inside the .tech-flow rows, two-column story ---------- */
+.shot video { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); background: #000; }
+.shot-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.tech-flow ol { margin: 0; padding-left: 1.4em; font-size: 15px; }
+.tech-flow li + li { margin-top: 4px; }
+.story.two { grid-template-columns: 1fr 1fr; }
+.tech > .game-ref { margin: 14px 0 0; }
+@media (max-width: 860px) { .story.two { grid-template-columns: 1fr; } }
+.shot video { cursor: pointer; }
+.tech > .tech-flow:first-child { margin-top: 0; }
+.tech > .tech-flow:first-child > div:first-child { border-top: 0; padding-top: 0; }
+
+/* ---------- the one line that sums me up (top of ABOUT) ---------- */
+.about-me .creed { max-width: none; color: var(--ink); margin: 28px 0 32px 18px; font-size: 32px; font-weight: 800; line-height: 1.5; letter-spacing: .02em; }
+@media (max-width: 860px) { .about-me .creed { font-size: 25px; } }
+.about-me p + p { margin-top: 12px; }
+.about-me .game-ref.wide { width: 400px; max-width: calc(100% - 36px); }

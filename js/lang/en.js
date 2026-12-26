@@ -14,21 +14,25 @@ window.I18N_DICT['en'] = {
   'me.h': 'About Me',
   'me.1h': 'I want to work at what I love',
   'me.1p': 'At a vocational college in Hong Kong, I studied hotel management. Around that time I began to wonder: "Will I spend my whole life doing work I don\'t like, learning things I don\'t care about?" Most of our life is spent working, so I wanted my work to be something I love. After graduating, I studied Japanese for a year, saved for my tuition for about a year and a half, and chose to study game development at HAL Osaka in Japan.',
-  'me.2h': 'World of Warcraft, the game that showed me what games can be',
-  'me.2p': 'My favourite game is World of Warcraft. It has a richly built world and plenty of ways for players to play together. It was the first game that made me feel "I am living in this world." Feeling something different from real life, and doing what is impossible in reality — I believe that is the magic of games.',
+  'me.creed': 'A world where you can live<br>another life.',
+  'me.2h': 'World of Warcraft, the game that gave me a second life',
+  'me.2p': 'My favourite game is World of Warcraft. What mattered most to me was being able to choose a faction and a race. I chose an orc of the Horde. I was drawn to its values, which respect strength and ability, and to its raw, primitive buildings, which you hardly ever see today. I felt, "this is where I belong."',
+  'me.2p2': 'In World of Warcraft, defeating enemies or taking on dungeons is not something I always need. I earn money, build a house, and share ideas with like-minded friends. As I spent my time that way, I found I had another life in that world. Being able to live a life apart from reality: that is what makes games appealing to me.',
+  'me.2p3': 'In FORGE, the main character is not a hero who fights with a sword but a blacksmith who makes one. One reason is that I wanted to create the feeling of working and living in that world.',
+  'me.2cap': 'My character (an orc). ',
   'me.3h': 'What I want to make, and what people can play',
   'me.3p': 'In BatBeatBoost, I came up with many interesting mechanics, such as rewinding and speeding up time, but could not find a way to implement them and gave them up. In FORGE, I greatly reduced the many steps of real blacksmithing. Even so, first-time players found it long and difficult, so I added tutorials and cut content. With every game I make, I learn more about the gap between what I want to make and what people can actually play.',
   'me.4h': 'I love surprises, but they make me a little nervous',
   'me.4p': 'Outside games, I love shopping. Finding an item I never expected in a store excites me. Yet when things do not go as planned I get a little anxious, and when nothing happens I get bored. With this contradictory personality, my favourite place is right between "unexpected" and "as expected."',
   'skill.lang': 'Languages',
   'skill.tool': 'Tools',
-  'skill.toollist': '<li>DirectX 11</li><li>SourceTree</li><li>Claude / ChatGPT (research, discussion, implementation support)</li>',
+  'skill.toollist': '<li>DirectX 11</li><li>SourceTree</li><li>Claude (implementation, research, discussion)</li>',
   'cert.h': 'Certifications',
   'cert.list': '<li>2024 Japanese-Language Proficiency Test (JLPT) N2</li><li>2025 CG Engineer Certification, Basic</li><li>2026 J-Kentei Information Utilization Test, Grade 2</li>',
   'award.h': 'Awards',
   'award.list': '<li>2025 In-school DirectX Original Game Competition — Structure Award (State Machine Chase)</li><li>2025 HAL Osaka One-Year Diligence Award</li>',
   'vision.1h': 'Creating the "feel" that comes back to the player\'s hands',
-  'vision.1p': 'The moment of satisfaction from striking, cutting, dodging —<br>returned through visuals, sound, vibration, and physics I built myself',
+  'vision.1p': 'The moment of satisfaction from striking, cutting, dodging —<br>returned through visuals, sound, vibration, and physics made without an off-the-shelf physics engine',
   'vision.2h': 'Let people play, then rebuild',
   'vision.2p': 'I have people play what I make first,<br>watch where their hands stop, and rebuild it again and again',
   'photo.1': 'Every time I go home, I go hiking in Hong Kong with my high-school friends',
@@ -60,7 +64,7 @@ window.I18N_DICT['en'] = {
                 <li>Rendering: PBR / IBL / volumetric light, etc.</li>
               </ul></dd>
               <dt>Comment</dt>
-              <dd>I used AI (Claude) for research and implementation drafts. I made the design, adoption and tuning decisions myself, and only adopted AI code after understanding it well enough to explain it in my own words.</dd>
+              <dd>AI (Claude) writes most of the implementation code. I make the design, adoption and tuning decisions myself, and check how each system works so that I can explain it in my own words.</dd>
               <dt>Libraries</dt>
               <dd><ul><li>Assimp</li><li>XAudio2</li><li>SDL3</li><li>Dear ImGui</li><li>DirectXTex</li></ul></dd>`,
   'forge.more': 'See the full project description →',
@@ -174,6 +178,16 @@ window.I18N_DICT['en'] = {
   'fg.p3': '<h3>The feel of cutting</h3><p>The mesh is actually cut along the plane the blade passed through, and the cut-off part falls as a rigid body.</p>',
   'fg.tech.h': 'Technology',
   'fg.tech.intro': 'Built in C++ / DirectX 11 without a game engine. Below, each system made for the theme is explained in the order "why I chose it → implementation → problem → solution → result."',
+  'fg.t1.after': 'With the fix (the actual game): it returns to its rest height at once',
+  'fg.t1.before': 'Without the fix (for comparison): the hammer swings wildly after a frame drop',
+  'fg.t1.note': 'Right after the second strike I force a frame drop (5 frames of 0.12 s each). On the left, the dt limit is removed and the plain Euler method is used.',
+  'fg.t2.after': 'After: one strike beside it finishes the blade',
+  'fg.t2.before': 'Before (recreated): the cell with 1% left never finishes, however often you strike',
+  'fg.t2.note': 'Same scene, same input. The display at the bottom was added for this explanation and does not appear in the game.',
+  'fg.t3.cap': 'The start of each of the 7 steps (excerpt). Both heating steps run on the same state class, and the guide text comes from the recipe.',
+  'fg.t4.after': 'After: it comes to rest soon after landing',
+  'fg.t4.before': 'Before (recreated): on the ground the speed never reaches 0, so the piece keeps trembling',
+  'fg.t4.note': 'The same cut. The pieces fall differently because the physics differ. The graph was added for this explanation.',
   'fg.t1.head': '<h3>① Spring-damper hammer physics</h3><span class="kw">Hooke\'s law / symplectic Euler method</span>',
   'fg.t1.why': '<b>Why I chose it</b><p>A fixed animation cannot give the feel of "the harder you charge, the faster it falls and bounces off the iron." I drove it with physics so that every strike has a different result.</p>',
   'fg.t1.howb': 'Implementation',
@@ -241,7 +255,7 @@ m_lift += m_vel * dt;  <span class="c">// then move with the new velocity</span>
     }`,
   'fg.t4.prob': '<b>Problem</b><p>Pieces that fell on the ground kept trembling and never settled. The first version moved the body first and then pushed it out of the ground, so every frame it sank in and was pushed out again.</p>',
   'fg.t4.fix': '<b>Solution</b><p>I changed the order to "fix the velocity with the contacts, then move." I used sequential impulses, which loop over all contact points several times and correct the impulses little by little. I also allow up to 5 mm of overlap and only push back the overlap beyond that, over several frames.</p>',
-  'fg.t4.res': '<b>Result / next step</b><p>The pieces now come to rest quietly on the ground. Next, as written in my reflection, I want to improve the feel of the moment of cutting (visuals and weight).</p>',
+  'fg.t4.res': '<b>Result / next step</b><p>The pieces now come to rest quietly on the ground. Next, I want players to feel the difference between a good sword and a bad one more clearly when they cut.</p>',
 
   'fg.t5.head': '<h3>⑤ Linear space + HDR + ACES tone mapping</h3><span class="kw">Gamma correction / tone mapping</span>',
   'fg.t5.p': 'At first, lighting was calculated on gamma-encoded colours, and brightness was clipped to 0–1. Light did not add up correctly, so the whole image looked washed out and milky. I changed it to convert textures to linear space for the calculations, keep brightness above 1 in a 16-bit floating-point (HDR) image, and finally fit it to the screen with ACES tone mapping. The forge fire and hot iron can now be bright without losing their colour.',
@@ -255,13 +269,25 @@ m_lift += m_vel * dt;  <span class="c">// then move with the new velocity</span>
           <li class="card"><span class="d">Fix</span><p>Grinding now finishes automatically at 85%, and step transitions are shorter. Target: under 5 minutes.</p></li>
           <li class="card"><span class="d">11/14</span><p>Merged the UI scattered across 4 places on screen into one place in the centre. Added 3 difficulty levels.</p></li>`,
   'fg.ai.h': 'How I used AI',
-  'fg.ai.p': 'I used AI (Claude) for implementation drafts and technical research. However, I decided myself what to make, which systems to adopt and how to set the numbers. I had the AI explain how its code worked, and only used it after understanding it well enough to explain it in my own words in an interview. There were also times I did not adopt the AI\'s ideas. For example, the AI built a "scrap rate" where mistakes add up until you fail. But a job-hunting piece is something company staff will try out, and having to start over after one mistake would waste their time, so I decided to remove it.',
+  'fg.ai.list': `
+            <div><b>AI I use</b><p>Claude (Pro plan). I also used ChatGPT (Plus plan) before, but the results often differed from what I asked for, so I cancelled it and now use only Claude.</p></div>
+            <div><b>Who does what</b><p>AI writes most of the implementation code. I decide what to make, which systems to adopt and how to set the numbers that shape the feel, by playing the game myself.</p></div>
+            <div><b>How I give instructions</b><ol><li>Before any code, the AI explains what it will build, why and how. It writes only after I decide</li><li>I keep the rules in a file it reads every time (no unexplained numbers in the code, no added features I did not ask for, always explain what changed and why)</li><li>The AI confirms that every change builds. I check the behaviour and feel by playing</li><li>I explain the system back in my own words, and ask again about anything I cannot explain</li></ol></div>
+            <div><b>What helped most</b><p>The speed of implementation and debugging while making my games. Finding the cause of a bug in particular was much faster than searching alone.</p></div>
+            <div><b>What went wrong, and my fix</b><p>Sometimes it changed things I had not asked for. Once, when I asked it to rebuild how the steps are managed, the flow changed without my asking from "finished once everything is hammered" to "not finished until a key is pressed." I then added a rule: "ask first before any change that affects gameplay," and I always play the game after a change.</p></div>
+            <div><b>An idea I rejected</b><p>The AI built a "scrap rate" where mistakes add up until you fail. But a job-hunting piece is something company staff will try out, and starting over because of mistakes would waste their time, so I removed it.</p></div>
+            <div><b>Outside development</b><p>I also use it to gather job-hunting information, compare products before buying, and look up everyday questions.</p></div>`,
   'fg.nx.h': 'Reflection and next steps',
   'fg.nx.1b': 'Biggest regret: the feel of the test cut',
-  'fg.nx.1p': 'I wanted the test cut to be the final reward, and I am still not satisfied with it. The swing feels sluggish and the moment of cutting looks weak, so it never gives the "I really hit it" feel of "SEKIRO." This is the part I regret most.',
+  'fg.nx.1list': `
+            <div><b>What is wrong</b><p>The swing feels sluggish and the moment of cutting looks weak. Of all the steps, this is the only one that looks unfinished.</p></div>
+            <div><b>Why I fell short</b><p>What I love in "SEKIRO" is the intense exchange of deflecting an enemy's attack. That feel exists because the opponent responds. In FORGE the opponent is a straw dummy that never moves, so nothing comes back. But adding full combat would have lowered the quality of the forging, which is the heart of the game.</p></div>
+            <div><b>Why I still included it</b><p>To show players how good their sword is, I went back and forth between two ideas: a test cut and a shop that sells swords. The shop would let players feel more like a craftsman. But adding it would have made the play time much longer, when I was trying to shorten it. I chose the test cut, because it shows the quality of the sword most directly, even in a short session.</p></div>
+            <div><b>The issue</b><p>With the test cut, it ends once you have swung the sword yourself. I realised that what truly makes me happy is someone else using the sword I made.</p></div>
+            <div><b>How I will improve</b><p>I think a shop should not be added onto a blacksmithing game afterwards; it belongs in a game whose theme is buying and selling. Next, I want to build all the way to the point where the sword passes into someone else's hands and the result comes back to the player.</p></div>`,
   'fg.nx.2b': 'Reflection: choosing the core of the game',
   'fg.nx.2p': 'I love blacksmithing, so I built the game around forging itself. But what I love and what players enjoy were not the same. Because forging was the centre, the ways to expand the game were limited to forging alone.',
   'fg.nx.3b': 'If I made it again',
   'fg.nx.3cap': 'Medieval Crafter: Blacksmith © Compact Core Games',
-  'fg.nx.3p': 'Like "Medieval Crafter: Blacksmith," I would build forging in as one part of running a business. Keeping the forging feel I made in FORGE, I would expand the content with management gameplay, aiming for a game that satisfies both "what I want to make" and "what players enjoy."'
+  'fg.nx.3p': 'In "Medieval Crafter: Blacksmith," adventurers use the weapons you make. Your work helps someone in that world. I felt this was a much better response to the player than my test cut on a straw dummy. Next, I want to make forging one part of running a business, expand the world and the gameplay, and make a game where the swords you forge pass into other hands. The forging feel I built in FORGE will be used there too.'
 };

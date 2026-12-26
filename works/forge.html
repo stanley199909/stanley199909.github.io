@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;800&family=Noto+Sans+SC:wght@400;700&family=Noto+Sans+TC:wght@400;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
-<link rel="stylesheet" href="../css/style.css?v=21">
+<link rel="stylesheet" href="../css/style.css?v=24">
 </head>
 <body>
 
@@ -114,6 +114,11 @@
             <h3>① ハンマーのばね-ダンパ物理</h3>
             <span class="kw">フックの法則 ／ シンプレクティック・オイラー法</span>
           </div>
+          <div class="shot-pair" data-compare>
+            <figure class="shot"><video src="../asset/video/fg_t1_before.mp4" poster="../img/forge/v_t1_before.jpg" muted playsinline controls preload="none"></video><figcaption data-i18n="fg.t1.before">対策なし（比較用）：処理落ちの後、ハンマーが大きく暴れる</figcaption></figure>
+            <figure class="shot"><video src="../asset/video/fg_t1_after.mp4" poster="../img/forge/v_t1_after.jpg" muted playsinline controls preload="none"></video><figcaption data-i18n="fg.t1.after">対策あり（実際のゲーム）：すぐ元の高さに戻る</figcaption></figure>
+          </div>
+          <p class="shot-note" data-i18n="fg.t1.note">2 回目の打撃の直後に、わざと処理落ち（1 フレーム 0.12 秒 × 5 回）を起こしています。左は dt の上限を外し、普通のオイラー法にした場合です。</p>
           <div class="tech-flow">
             <div data-i18n="fg.t1.why"><b>選んだ理由</b><p>決まった動きのアニメーションでは、「強く溜めるほど速く落ち、鉄に当たって跳ね返る」という手応えが出せない。打撃のたびに結果が変わるよう、物理で動かすことにした。</p></div>
             <div><b data-i18n="fg.t1.howb">実装方法</b><div><p data-i18n="fg.t1.how">振り下ろしは一定の加速度で落とし、鉄に当たった速さを「打撃の強さ」として記録する。その後は、ばね（元の高さへ戻す力）とダンパ（速さに比例した抵抗）で、元の位置へ揺れながら戻る。</p>
@@ -137,6 +142,11 @@ m_lift += m_vel * dt;  <span class="c">// 新しい速度で位置を動かす</
             <h3>② 叩いた所から形が進む鍛造モデル</h3>
             <span class="kw">ガウス分布による配分</span>
           </div>
+          <div class="shot-pair" data-compare>
+            <figure class="shot"><video src="../asset/video/fg_t2_before.mp4" poster="../img/forge/v_t2_before.jpg" muted playsinline controls preload="none"></video><figcaption data-i18n="fg.t2.before">改善前（再現）：何回叩いても、残り 1% のマスが終わらない</figcaption></figure>
+            <figure class="shot"><video src="../asset/video/fg_t2_after.mp4" poster="../img/forge/v_t2_after.jpg" muted playsinline controls preload="none"></video><figcaption data-i18n="fg.t2.after">改善後：隣を 1 回叩けば仕上がる</figcaption></figure>
+          </div>
+          <p class="shot-note" data-i18n="fg.t2.note">同じ場面・同じ操作です。下の表示は、説明のために付けたものです（ゲームには出ません）。</p>
           <div class="tech-flow">
             <div data-i18n="fg.t2.why"><b>選んだ理由</b><p>叩いた場所から鉄が変わらないと、「自分の一打で形が進んでいる」と感じられない。一方で、叩き方しだいで形が決まる自由な造形では、初めて遊ぶ人が完成までたどり着けない。そこで「どこを叩いたかは形に出る、ただし必ず完成する」仕組みを作った。</p></div>
             <div><b data-i18n="fg.t1.howb">実装方法</b><div><p data-i18n="fg.t2.how">刃を長さ方向に 20 マスに分け、各マスに「残りの仕事量」を持たせる。良い一打は、当たった位置を中心に、ガウス分布の重みで周りのマスから仕事量を減らす。仕上がったマスが受け取れない分は、一番近い未完成のマスへ回す。見た目は、各マスの進み具合に合わせて、粗い形のモデルから完成形のモデルへ頂点を補間（モーフ）して変える。</p>
@@ -163,6 +173,7 @@ m_lift += m_vel * dt;  <span class="c">// 新しい速度で位置を動かす</
             <h3>③ 工程ステートマシンとレシピ</h3>
             <span class="kw">階層型ステートマシン ／ データ駆動</span>
           </div>
+          <div data-compare><figure class="shot"><video src="../asset/video/fg_t3.mp4" poster="../img/forge/v_t3.jpg" muted playsinline controls preload="none"></video><figcaption data-i18n="fg.t3.cap">7 工程それぞれの始まり（抜粋）。加熱は 2 回とも同じ状態クラスで動き、案内文はレシピから出ています。</figcaption></figure></div>
           <div class="tech-flow">
             <div data-i18n="fg.t3.why"><b>選んだ理由</b><p>前作チェイスでは状態がコードに直接書かれていて、状態を増やすたびにコードを直す必要があった。鍛冶は工程が多く、「加熱」のように同じ工程が 2 回出てくる。そこで、工程の並びをデータで持つことにした。</p></div>
             <div><b data-i18n="fg.t1.howb">実装方法</b><div><p data-i18n="fg.t3.how">ステートマシン本体はチェイスのものを再利用した。1 工程を 1 状態のクラスにした（加熱・鍛造・研ぎ・焼入れ・焼き戻し・試し切り）。工程の順番と画面の案内文は、レシピ（配列のデータ）に書く。工程が終わると <code>AdvanceStep()</code> がレシピの次の工程へ切り替える。シーンの状態（タイトル／プレイ／結果）の中に工程の状態がある、2 層の構造になっている。</p>
@@ -194,6 +205,11 @@ m_lift += m_vel * dt;  <span class="c">// 新しい速度で位置を動かす</
             <h3>④ 試し切りのメッシュカットと剛体</h3>
             <span class="kw">メッシュカット ／ 耳刈り取り法 ／ 逐次インパルス法</span>
           </div>
+          <div class="shot-pair" data-compare>
+            <figure class="shot"><video src="../asset/video/fg_t4_before.mp4" poster="../img/forge/v_t4_before.jpg" muted playsinline controls preload="none"></video><figcaption data-i18n="fg.t4.before">改善前（再現）：地面に落ちた後も、速さが 0 にならず震え続ける</figcaption></figure>
+            <figure class="shot"><video src="../asset/video/fg_t4_after.mp4" poster="../img/forge/v_t4_after.jpg" muted playsinline controls preload="none"></video><figcaption data-i18n="fg.t4.after">改善後：落ちてすぐに止まる</figcaption></figure>
+          </div>
+          <p class="shot-note" data-i18n="fg.t4.note">同じ一太刀です。物理の計算が違うため、落ちる向きは変わります。グラフは説明のために付けたものです。</p>
           <div class="tech-flow">
             <div data-i18n="fg.t4.why"><b>選んだ理由</b><p>「切れた後のモデル」に差し替える方法では、どこを斬っても同じ切れ方になる。刃が通った所で切れるように、メッシュを実際に切ることにした。</p></div>
             <div><b data-i18n="fg.t1.howb">実装方法</b><div><p data-i18n="fg.t4.how">各頂点が刃の平面の表と裏のどちらにあるかを、符号付き距離で調べる。平面をまたぐ三角形は、交点で分ける。切り口の輪郭は「耳刈り取り法」で三角形に分け、ふたをして閉じた形にする。切れた側は自作の剛体として落とす。</p>
@@ -210,7 +226,7 @@ m_lift += m_vel * dt;  <span class="c">// 新しい速度で位置を動かす</
             </div>
             <div data-i18n="fg.t4.prob"><b>問題点</b><p>地面に落ちた破片が、止まらずに震え続けた。最初の版は「動かしてから、めり込んだ分を押し出す」順番で、毎フレーム地面に入っては押し出されていたのが原因だった。</p></div>
             <div data-i18n="fg.t4.fix"><b>解決方法</b><p>順番を「接触で速度を直してから動かす」に変えた。全部の接触点を何周も回して力積を少しずつ直す「逐次インパルス法」にした。さらに、5mm までのめり込みは許し、それ以上の分だけを数フレームかけて戻すようにした。</p></div>
-            <div data-i18n="fg.t4.res"><b>結果・次の改善</b><p>破片が地面で静かに止まるようになった。次は、反省に書いた通り、斬った瞬間の手応え（見た目と重さ）を良くしたい。</p></div>
+            <div data-i18n="fg.t4.res"><b>結果・次の改善</b><p>破片が地面で静かに止まるようになった。次は、良い剣と悪い剣の違いが、斬った時にもっと伝わるようにしたい。</p></div>
           </div>
         </div>
 
@@ -242,17 +258,37 @@ m_lift += m_vel * dt;  <span class="c">// 新しい速度で位置を動かす</
       <section id="ai">
         <p class="eyebrow">AI</p>
         <h2 data-i18n="fg.ai.h">AI の使い方</h2>
-        <p data-i18n="fg.ai.p">実装の下書きと技術の調査に AI（Claude）を使いました。ただし、何を作るか・どの仕組みを採るか・数値をどうするかは自分で決めています。AI のコードは仕組みを説明してもらい、面接で自分の言葉で説明できるまで理解してから使いました。AI の案を採らなかった場面もあります。例えば AI は、ミスが溜まると失敗になる「廃棄率」を作りましたが、就職作品は企業の方に試遊してもらうもので、一度のミスで最初からやり直すのは時間の無駄になると判断し、削除しました。</p>
+        <div class="tech card">
+          <div class="tech-flow" data-i18n="fg.ai.list">
+            <div><b>使っている AI</b><p>Claude（Pro プラン）。以前は ChatGPT（Plus プラン）も使っていましたが、頼んだものと違う結果になることが多く、解約して Claude に絞りました。</p></div>
+            <div><b>役割の分け方</b><p>実装コードの多くは AI が書いています。何を作るか、どの仕組みを採るか、手触りの数値をどうするかは、自分で遊んで決めます。</p></div>
+            <div><b>指示の出し方</b><ol><li>コードの前に「何を・なぜ・どう作るか」を説明してもらい、自分が決めてから書かせる</li><li>守ってほしいルールをファイルに書き、毎回読ませる（意味の分からない数値を直接書かない、勝手に仕様を足さない、変えた所と理由を必ず説明する）</li><li>変更のたびにビルドが通ることを確認させ、動きと手触りは自分で遊んで確かめる</li><li>仕組みを自分の言葉で説明し直し、説明できない所はもう一度聞く</li></ol></div>
+            <div><b>一番役に立ったこと</b><p>作品制作での、実装とデバッグの速さです。特に不具合の原因は、自分だけで探すよりずっと早く見つかりました。</p></div>
+            <div><b>困ったことと対策</b><p>頼んでいない所まで変えられることがありました。例えば工程の仕組みの作り替えを頼んだ時、頼んでいないのに、「全部叩き終えたら完成」だった流れが、「キーを押さないと完成しない」流れに変わっていました。それからは「遊びの動きが変わる変更は、先に確認を取る」をルールに加え、変更後は必ず自分で遊んで確かめています。</p></div>
+            <div><b>採らなかった案</b><p>AI は、ミスが溜まると失敗になる「廃棄率」を作りました。しかし就職作品は企業の方に試遊してもらうもので、ミスで最初からやり直しになるのは時間の無駄だと判断し、削除しました。</p></div>
+            <div><b>制作以外</b><p>就職活動の情報集め、買い物の比較、日常の調べものにも使っています。</p></div>
+          </div>
+        </div>
         <figure class="shot"><img src="../img/forge/dbg_spoil_refs.jpg" alt="Visual Studio で廃棄率 m_spoil の参照 10 か所を一覧表示した画面" loading="lazy"><figcaption data-i18n="fg.ai.cap">削除する前に、廃棄率（m_spoil）を使っている 10 か所をすべて確認した記録</figcaption></figure>
       </section>
 
       <section id="next">
         <p class="eyebrow">Next</p>
         <h2 data-i18n="fg.nx.h">反省と次</h2>
-        <div class="story">
-          <div class="card"><b data-i18n="fg.nx.1b">悔しい点：試し切りの手応え</b><figure class="game-ref"><a href="https://store.steampowered.com/app/814380/" target="_blank" rel="noopener"><img src="../img/ref/sekiro.jpg" alt="SEKIRO: SHADOWS DIE TWICE" loading="lazy"></a><figcaption>SEKIRO: SHADOWS DIE TWICE ©2019 FromSoftware, Inc.</figcaption></figure><p data-i18n="fg.nx.1p">最後のご褒美にしたかった試し切りは、今も納得できていません。振りが重たく、斬った瞬間の見た目も弱いため、『SEKIRO』のような「確かに当たった」という手応えが出せませんでした。自分でも一番悔しい部分です。</p></div>
+        <div class="tech card">
+          <div class="tech-head"><h3 data-i18n="fg.nx.1b">一番悔しい点：試し切りの手応え</h3></div>
+          <figure class="game-ref"><a href="https://store.steampowered.com/app/814380/" target="_blank" rel="noopener"><img src="../img/ref/sekiro.jpg" alt="SEKIRO: SHADOWS DIE TWICE" loading="lazy"></a><figcaption>SEKIRO: SHADOWS DIE TWICE ©2019 FromSoftware, Inc.</figcaption></figure>
+          <div class="tech-flow" data-i18n="fg.nx.1list">
+            <div><b>現象</b><p>振りが重く、斬った瞬間の見た目も弱い。全部の工程の中で、ここだけが作りかけのように見えます。</p></div>
+            <div><b>できなかった理由</b><p>私が『SEKIRO』で好きなのは、敵の攻撃を弾き返す、強いやり取りです。その手応えは、相手が反応を返すから生まれます。しかし FORGE の相手は動かない藁人形で、返ってくるものがありません。かといって本格的な戦闘を入れると、主役である鍛冶の品質が落ちてしまいます。</p></div>
+            <div><b>それでも入れた理由</b><p>剣の出来を返す方法として、「試し切り」と「剣を売る店」の二つで迷いました。職人になりきれるのは店の方です。しかし店を入れると、短くしようとしていたプレイ時間が大きく延びてしまいます。短い試遊でも剣の良し悪しが一番直接伝わる、試し切りを選びました。</p></div>
+            <div><b>課題</b><p>試し切りは、自分で斬って終わりです。本当に嬉しいのは、作った剣を誰かが使ってくれることだと気づきました。</p></div>
+            <div><b>今後の改良</b><p>店は、鍛冶のゲームに後から足すのではなく、売り買いを主題にしたゲームで作るべきだと考えています。次は、作った剣が誰かの手に渡り、その結果が返ってくる所まで作りたいです。</p></div>
+          </div>
+        </div>
+        <div class="story two">
           <div class="card"><b data-i18n="fg.nx.2b">反省：作品の軸の選び方</b><p data-i18n="fg.nx.2p">鍛冶が好きで、鍛造そのものを中心に作りました。しかし、自分が好きなものと、遊ぶ人が楽しめるものは同じではありませんでした。鍛造を中心にしたことで、遊びを広げる方向が鍛造の中だけに限られてしまいました。</p></div>
-          <div class="card"><b data-i18n="fg.nx.3b">次に作るなら</b><figure class="game-ref"><a href="https://store.steampowered.com/app/2331280/" target="_blank" rel="noopener"><img src="../img/ref/daikajishi.jpg" alt="大鍛冶師" loading="lazy"></a><figcaption data-i18n="fg.nx.3cap">大鍛冶師 © Compact Core Games</figcaption></figure><p data-i18n="fg.nx.3p">『大鍛冶師』のように、鍛造を経営の中の一部として組み込みたいです。FORGE で作った鍛造の手応えを生かしながら、経営の遊びで内容を広げ、「作りたいもの」と「遊ぶ人が楽しいもの」の両方を満たす作品を目指します。</p></div>
+          <div class="card"><b data-i18n="fg.nx.3b">次に作るなら</b><figure class="game-ref"><a href="https://store.steampowered.com/app/2331280/" target="_blank" rel="noopener"><img src="../img/ref/daikajishi.jpg" alt="大鍛冶師" loading="lazy"></a><figcaption data-i18n="fg.nx.3cap">大鍛冶師 © Compact Core Games</figcaption></figure><p data-i18n="fg.nx.3p">『大鍛冶師』では、作った武器を冒険者が使ってくれます。自分の仕事が、その世界の誰かの役に立つ。藁人形を斬る試し切りより、ずっと良い反応の返し方だと感じました。次は鍛造を経営の中の一部にして、世界観と遊びを広げ、作った剣が誰かの手に渡っていく作品を作りたいです。FORGE で作った鍛造の手応えも、そこで生かします。</p></div>
         </div>
       </section>
 
@@ -262,9 +298,10 @@ m_lift += m_vel * dt;  <span class="c">// 新しい速度で位置を動かす</
 <footer>
   <p class="copyright" data-i18n="foot.copy">© 2026 曾 俊ホウ. All rights reserved. ／ 他社タイトルの画像の権利は、各権利者に帰属します</p>
 </footer>
-<script src="../js/lang/en.js?v=1"></script>
-<script src="../js/lang/zh-Hans.js?v=1"></script>
-<script src="../js/lang/zh-Hant.js?v=1"></script>
+<script src="../js/lang/en.js?v=9"></script>
+<script src="../js/lang/zh-Hans.js?v=9"></script>
+<script src="../js/lang/zh-Hant.js?v=9"></script>
 <script src="../js/i18n.js?v=1"></script>
+<script src="../js/compare.js?v=1"></script>
 </body>
 </html>
